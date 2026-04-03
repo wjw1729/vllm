@@ -578,7 +578,9 @@ def _resolve_vision_chunk_items(
 ):
     # Process vision_chunk items - extract from (data, modality) tuples
     # and convert to VisionChunk types with proper UUID handling
-    vision_chunks_uuids = [uuid for data, uuid in vision_chunk_items]
+    
+    processed_chunks: list[VisionChunk] = []
+    video_idx=0
 
     assert len(vision_chunk_items) == len(vision_chunks_modality_order), (
         f"vision_chunk items ({len(vision_chunk_items)}) and "
@@ -630,6 +632,8 @@ def _resolve_vision_chunk_items(
                     processed_chunks.append(data)  # type: ignore[arg-type]
             else:
                 processed_chunks.append(data)  # type: ignore[arg-type]
+    
+    vision_chunks_uuids=[item.get("uuid") if isinstance(item,dict) else None for item in processed_chunks]
     return processed_chunks, vision_chunks_uuids
 
 

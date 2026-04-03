@@ -65,6 +65,9 @@ from .utils import (
     maybe_prefix,
 )
 
+import numpy as np
+from PIL import Image
+
 logger = init_logger(__name__)
 
 
@@ -187,6 +190,28 @@ class KimiK25MultiModalProcessor(BaseMultiModalProcessor[KimiK25ProcessingInfo])
 
     Handles both image and video-chunk modalities.
     """
+    def split_video_chunks(self,video_data:np.ndarray) -> list[dict]:
+        """Split video frame into chunks of num_frames_per_chunk.
+
+        """
+        num_frames_per_chunk=self.info.image_processor.num_frames_per_chunk
+        total_frames=video_data.shape[0]
+
+        chunks=[]
+        for start in range(0,total_frames,num_frames_per_chunk):
+            end=min(start+num_frames_per_chunk,total_frames)
+            chunk_frames=video_data[start:end]
+
+        # Pad last chunk if needed
+        if len(chunk_frames)<num_frames_per_chunk:
+            pad_count=num_frames_per_chunk-len(chunk_frames)
+            padding=np.stack([chunk_frames[-1]]*pad_count)
+            chunk_frames=np.concatenate([chunk_frames,padding],axis=0)
+
+        pil_images=[Image.fromarray(frame) for frame in chunk_frames]
+
+        prompt=("<|media_begin|>video_chunk<|media_content|><|media_pad|><|media_end|>")
+
 
     def _get_mm_fields_config(
         self,
